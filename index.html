@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bitpro technologies | ERPNext Partner in Oman</title>
+  <meta name="description" content="bitpro technologies is Muscat's trusted ERPNext & Frappe Framework implementation partner in Oman. Open-source ERP with Oman 5% VAT compliance, bilingual Arabic/English support, WPS payroll, and zero per-user licensing fees." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Smooth FAQ Accordion Transition */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      opacity: 1;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(180deg);
+    }
+    .faq-icon {
+      transition: transform 0.3s ease;
+    }
+    /* Toast Animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- 1. TOP ANNOUNCEMENT BAR -->
+  <div class="bg-brand-600 text-white text-xs sm:text-sm py-2.5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center">
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">
+          Oman VAT Ready
+        </span>
+        <span class="font-medium">
+          ERPNext &amp; Oman 5% VAT Localization Solutions in Muscat &mdash; Zero Per-User License Fees
+        </span>
+      </div>
+      <a href="tel:+96893132639" class="inline-flex items-center gap-1.5 bg-white text-brand-700 hover:bg-brand-50 font-semibold text-xs px-3.5 py-1 rounded-full transition shadow-sm shrink-0">
+        <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+        +968 93132639
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. HERO SECTION (Split Layout on Full-Bleed Darkened Background) -->
+  <header class="relative bg-brand-900 overflow-hidden">
+    <!-- Background Image: Scenic Oman coast / Muscat skyline -->
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=1920&q=80"
+        alt="Muscat Oman Coast and Skyline"
+        class="w-full h-full object-cover object-center opacity-45"
+        onerror="this.src='https://placehold.co/1920x1080/0F172A/2563EB?text=Muscat+Oman'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-slate-900/60"></div>
+    </div>
+
+    <!-- Navigation Strip inside Hero -->
+    <nav class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/30 group-hover:bg-brand-500 transition">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="block font-display font-bold text-white text-lg tracking-tight">bitpro <span class="text-brand-400">technologies</span></span>
+          <span class="block text-[10px] uppercase tracking-widest text-slate-300">Muscat, Oman</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-200">
+        <a href="#services" class="hover:text-white transition">Services</a>
+        <a href="#oman-ready" class="hover:text-white transition">Oman VAT</a>
+        <a href="#industries" class="hover:text-white transition">Industries</a>
+        <a href="#why-us" class="hover:text-white transition">Why Us</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="tel:+96893132639" class="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-full transition">
+          <i data-lucide="phone" class="w-4 h-4 text-brand-400"></i>
+          +968 93132639
+        </a>
+        <a href="#hero-form" class="inline-flex md:hidden items-center justify-center bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full">
+          Consult
+        </a>
+      </div>
+    </nav>
+
+    <!-- Hero Content Grid -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-14 lg:pb-24">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-7 text-white space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs sm:text-sm font-medium text-brand-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Open-Source ERPNext &amp; Frappe Solutions Partner
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
+            ERPNext Partner in <span class="text-brand-400">Oman</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+            <strong>bitpro technologies</strong> is Muscat's trusted open-source ERPNext implementation, customization, and business automation partner. Enjoy zero per-user licensing fees, built for Omani 5% VAT, Arabic/English invoicing, and local compliance.
+          </p>
+
+          <!-- Key Metrics Row -->
+          <div class="grid grid-cols-3 sm:flex sm:items-center gap-4 sm:gap-8 pt-4 border-t border-white/15 max-w-xl">
+            <div>
+              <p class="font-display text-2xl sm:text-4xl font-extrabold text-white">100+</p>
+              <p class="text-[11px] sm:text-sm text-slate-300 mt-1">Projects Delivered</p>
+            </div>
+            <div class="hidden sm:block w-px h-12 bg-white/20"></div>
+            <div>
+              <p class="font-display text-2xl sm:text-4xl font-extrabold text-white">50+</p>
+              <p class="text-[11px] sm:text-sm text-slate-300 mt-1">Enterprise Clients</p>
+            </div>
+            <div class="hidden sm:block w-px h-12 bg-white/20"></div>
+            <div>
+              <p class="font-display text-2xl sm:text-4xl font-extrabold text-white">24/7</p>
+              <p class="text-[11px] sm:text-sm text-slate-300 mt-1">Oman Support</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="https://wa.me/96893132639" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 px-5 py-3 rounded-xl transition shadow-lg shadow-emerald-900/30">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              Chat on WhatsApp
+            </a>
+            <a href="#services" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white px-4 py-3 rounded-xl border border-white/20 hover:bg-white/10 transition">
+              Explore Services
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Elevated White Lead Form -->
+        <div class="lg:col-span-5" id="hero-form">
+          <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 border border-slate-100">
+            <div class="mb-5">
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Talk to an ERPNext Expert</h2>
+              <p class="text-sm text-slate-500 mt-1">Get a tailored ERPNext roadmap &amp; free demo from our Muscat team.</p>
+            </div>
+
+            <form class="lead-form space-y-4" data-form-name="Hero ERPNext Consultation">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                <input type="text" required placeholder="Ahmed Al-Harthy" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
+                  <input type="email" required placeholder="name@company.om" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                  <input type="tel" required placeholder="+968 93132639" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Company Name</label>
+                <input type="text" placeholder="Your Organization" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Message / Requirements</label>
+                <textarea rows="3" placeholder="Tell us about your ERP needs, current software, or timeline..." class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition resize-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm py-3 rounded-lg shadow-md shadow-brand-600/25 transition flex items-center justify-center gap-2">
+                <span>Request Free Consultation</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+
+              <p class="text-[11px] text-center text-slate-400">
+                100% confidential. Response within 2 business hours in Muscat.
+              </p>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. TRUSTED BY / CLIENT LOGOS STRIP -->
+  <section class="py-12 bg-white border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-bold uppercase tracking-widest mb-3">
+        TRUSTED BY
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-8">
+        Growing Companies in Oman &amp; Worldwide
+      </h2>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 items-center">
+        <!-- Client Logo Placeholders -->
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">GulfLogistics</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">OmanTrade</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">MuscatRetail</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">AlNoorGroup</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">HorizonFoods</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">DesertTech</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">ArabianEng</span>
+        </div>
+        <div class="group py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:bg-brand-50/40 transition flex items-center justify-center">
+          <span class="font-display font-bold text-sm text-slate-500 group-hover:text-brand-700 transition">PrimeBuild</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SERVICES SECTION -->
+  <section id="services" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- 2-Column Header -->
+      <div class="grid md:grid-cols-12 gap-6 items-end mb-12">
+        <div class="md:col-span-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-600">What We Do</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 mt-2">
+            Our ERPNext services in Oman
+          </h2>
+        </div>
+        <div class="md:col-span-7">
+          <p class="text-slate-600 text-base leading-relaxed">
+            From initial scoping and chart of accounts setup to custom Frappe app development and managed cloud hosting, bitpro technologies delivers complete ERPNext solutions tailored for Omani businesses.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4-Column Card Grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-brand-200 transition group">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:text-white transition">
+            <i data-lucide="rocket" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-slate-900 mb-2">ERPNext Implementation</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            End-to-end deployment tailored to your workflows, chart of accounts, and Oman VAT compliance.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-brand-200 transition group">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:text-white transition">
+            <i data-lucide="code-2" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Frappe &amp; Custom App Development</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Custom DocTypes, workflows, print formats, and API integrations built on Frappe Framework.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-brand-200 transition group">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:text-white transition">
+            <i data-lucide="arrow-left-right" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Data Migration &amp; Integrations</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Seamless migration from Excel, Tally, QuickBooks, Zoho, or legacy ERPs plus POS/WhatsApp/Bank integrations.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-sm hover:shadow-md hover:border-brand-200 transition group">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:text-white transition">
+            <i data-lucide="server" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-slate-900 mb-2">Managed Hosting &amp; Support</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Cloud/on-premise ERPNext hosting, automated backups, security updates, and local Muscat support.
+          </p>
+        </div>
+      </div>
+
+      <!-- Horizontal Callout Banner -->
+      <div class="mt-10 bg-brand-50 border border-brand-100 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-white text-brand-600 flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="play-circle" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm sm:text-base font-medium text-slate-800">
+            Not sure how ERPNext fits your business? Book a free 30-minute discovery demo.
+          </p>
+        </div>
+        <a href="#hero-form" class="w-full md:w-auto text-center bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition shrink-0 shadow-sm">
+          Book Free Demo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LOCALIZED FEATURE SECTION ("Configured for how Omani businesses run") -->
+  <section id="oman-ready" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Column -->
+        <div class="lg:col-span-5 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Built For Oman</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">
+            Configured for how Omani businesses run
+          </h2>
+          <p class="text-slate-600 text-base leading-relaxed">
+            Unlike rigid proprietary ERPs with costly seat licenses, we pre-configure open-source ERPNext specifically for Oman's tax laws, bilingual operations, and payroll regulations.
+          </p>
+          <div class="pt-2">
+            <img
+              src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=80"
+              alt="Business team collaborating over laptops"
+              class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-lg border border-slate-100"
+              onerror="this.src='https://placehold.co/900x600/EFF6FF/1D4ED8?text=Team+Collaboration'"
+            />
+          </div>
+        </div>
+
+        <!-- Right Column: 4 Structured Features -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-200 transition">
+            <div class="w-11 h-11 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Oman VAT (5%) &amp; Tax Ready</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                Pre-configured tax templates, Arabic/English bilingual tax invoices, and OTA-ready reports.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-200 transition">
+            <div class="w-11 h-11 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="languages" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Bilingual Arabic &amp; English UI</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                Full RTL support, dual-language quotes, invoices, payslips, and customer portals.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-200 transition">
+            <div class="w-11 h-11 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="landmark" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Oman Payroll &amp; WPS Support</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                Gratuity calculations, PASI/SPF deductions, leave policies, and bank-ready WPS salary files.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-200 transition">
+            <div class="w-11 h-11 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="unlock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Zero Per-User License Fees</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                Open-source Frappe/ERPNext architecture so your team scales without expensive per-seat costs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. INDUSTRIES SECTION -->
+  <section id="industries" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-12 gap-6 items-end mb-12">
+        <div class="md:col-span-6">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Sector Expertise</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 mt-2">
+            Industries we serve in Oman
+          </h2>
+        </div>
+        <div class="md:col-span-6">
+          <p class="text-slate-600 text-base">
+            Industry-ready ERPNext modules configured to solve the unique operational challenges of Oman's core sectors.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-lg transition group">
+          <div class="h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80"
+              alt="Logistics and Trading"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              onerror="this.src='https://placehold.co/600x400/0F172A/FFFFFF?text=Logistics'"
+            />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-slate-900 mb-1.5">Logistics &amp; Trading</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Fleet management, multi-warehouse stock, and landed cost tracking.</p>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-lg transition group">
+          <div class="h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80"
+              alt="Contracting and Construction"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              onerror="this.src='https://placehold.co/600x400/0F172A/FFFFFF?text=Contracting'"
+            />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-slate-900 mb-1.5">Contracting &amp; Construction</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">BOQ costing, project billing, subcontracting, and site material tracking.</p>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-lg transition group">
+          <div class="h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80"
+              alt="Retail, POS and Distribution"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              onerror="this.src='https://placehold.co/600x400/0F172A/FFFFFF?text=Retail+%26+POS'"
+            />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-slate-900 mb-1.5">Retail, POS &amp; Distribution</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Fast offline-ready POS, barcode billing, and B2B order portals.</p>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-lg transition group">
+          <div class="h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80"
+              alt="Manufacturing and Services"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              onerror="this.src='https://placehold.co/600x400/0F172A/FFFFFF?text=Manufacturing'"
+            />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-slate-900 mb-1.5">Manufacturing &amp; Services</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Bills of materials, work orders, production planning, and job cards.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WHY CHOOSE US SECTION (Dark Background with Overlay) -->
+  <section id="why-us" class="relative py-20 bg-brand-900 overflow-hidden">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80"
+        alt="Modern office team"
+        class="w-full h-full object-cover opacity-20"
+        onerror="this.src='https://placehold.co/1920x1080/0F172A/2563EB?text=bitpro+technologies'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-900/85 to-slate-950/95"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-400">Why Choose Us</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">
+          Why Omani businesses choose bitpro technologies
+        </h2>
+      </div>
+
+      <!-- Large Stat Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-10 pb-10 border-b border-white/15">
+        <div>
+          <p class="font-display text-4xl sm:text-5xl font-extrabold text-white">100+</p>
+          <p class="text-sm text-slate-300 mt-1">Projects Delivered</p>
+        </div>
+        <div>
+          <p class="font-display text-4xl sm:text-5xl font-extrabold text-white">50+</p>
+          <p class="text-sm text-slate-300 mt-1">Enterprise Clients</p>
+        </div>
+        <div>
+          <p class="font-display text-4xl sm:text-5xl font-extrabold text-white">24/7</p>
+          <p class="text-sm text-slate-300 mt-1">Dedicated Oman Support</p>
+        </div>
+      </div>
+
+      <!-- 5 White Circular/Badge Achievement Seals -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-between gap-4 my-10">
+        <div class="bg-white text-slate-900 px-5 py-3 rounded-full shadow-lg flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+          <i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Frappe Experts
+        </div>
+        <div class="bg-white text-slate-900 px-5 py-3 rounded-full shadow-lg flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+          <i data-lucide="star" class="w-4 h-4 text-amber-500"></i> 5-Star Support
+        </div>
+        <div class="bg-white text-slate-900 px-5 py-3 rounded-full shadow-lg flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Oman VAT Ready
+        </div>
+        <div class="bg-white text-slate-900 px-5 py-3 rounded-full shadow-lg flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+          <i data-lucide="badge-check" class="w-4 h-4 text-brand-600"></i> Zero License Fees
+        </div>
+        <div class="bg-white text-slate-900 px-5 py-3 rounded-full shadow-lg flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+          <i data-lucide="zap" class="w-4 h-4 text-brand-600"></i> Rapid Go-Live
+        </div>
+      </div>
+
+      <!-- 4 White Feature Cards -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+        <div class="bg-white rounded-2xl p-6 shadow-xl">
+          <div class="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-slate-900 mb-1.5">Local Muscat Office</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            On-ground consultants in Al Ghubrah South who understand Omani business workflows.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-xl">
+          <div class="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-slate-900 mb-1.5">Rapid Implementation</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Agile deployment framework that gets your core operations live in weeks, not years.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-xl">
+          <div class="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+            <i data-lucide="code-2" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-slate-900 mb-1.5">Certified Frappe/ERPNext Developers</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Deep expertise in Python, Frappe Framework, custom DocTypes, and API integrations.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-xl">
+          <div class="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display text-base font-bold text-slate-900 mb-1.5">Transparent Pricing</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Clear implementation milestones with zero hidden per-user software licensing fees.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ SECTION (Accordion) -->
+  <section id="faq" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10">
+        <!-- Left Sticky Heading -->
+        <div class="lg:col-span-5">
+          <div class="lg:sticky lg:top-10 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-600">FAQ</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              Common questions about ERPNext in Oman
+            </h2>
+            <p class="text-slate-600 text-base">
+              Have a specific question about ERPNext implementation, VAT, or migration? Call our Muscat experts directly at <a href="tel:+96893132639" class="font-semibold text-brand-600 hover:underline">+968 93132639</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Interactive Accordion -->
+        <div class="lg:col-span-7 divide-y divide-slate-200 border-t border-b border-slate-200">
+          <!-- Item 1 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">How much does ERPNext implementation cost in Oman?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                Because ERPNext is open-source, you pay zero per-user software license fees. Your investment covers implementation, customization, data migration, training, and optional managed cloud hosting based on your project scope. Contact us for a transparent, milestone-based quote.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">Is ERPNext compliant with Oman 5% VAT and Arabic invoicing?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                Yes. We configure ERPNext with automated 5% Oman VAT tax templates, bilingual Arabic/English tax invoice print formats, QR codes, and VAT return reports aligned with the Oman Tax Authority guidelines.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">Can you migrate our data from Tally, Excel, or QuickBooks to ERPNext?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                Absolutely. Our team handles full data cleansing, mapping, and migration of customers, suppliers, items, opening balances, and historical transactions from Excel, Tally, QuickBooks, Zoho, or legacy ERPs with full reconciliation.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">How long does a typical ERPNext deployment take?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                For SMEs implementing core Accounting, Buying, Selling, and Inventory, go-live typically takes 4 to 8 weeks. Larger multi-company or manufacturing deployments with custom Frappe apps generally take 8 to 14 weeks.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 5 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">Does ERPNext have monthly per-user licensing fees?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                No. ERPNext is 100% open-source software. You can add 10, 50, or 500+ users without paying extra per-seat licensing fees, making it far more cost-effective than proprietary ERPs as your business grows.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 6 -->
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between text-left gap-4 group">
+              <span class="font-display font-semibold text-slate-900 group-hover:text-brand-600 transition">Do you provide on-site training and ongoing support in Muscat?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-slate-400 shrink-0"></i>
+            </button>
+            <div class="faq-content">
+              <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                Yes. From our office in Al Ghubrah South, Muscat, we offer on-site hands-on user training, admin workshops, automated backups, and ongoing SLA support via phone and WhatsApp (+968 93132639).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. BOTTOM LEAD CAPTURE / PROJECT CTA BANNER -->
+  <section class="relative py-20 bg-brand-900 overflow-hidden">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+        alt="Modern corporate architecture"
+        class="w-full h-full object-cover opacity-30"
+        onerror="this.src='https://placehold.co/1920x900/0F172A/2563EB?text=Start+Your+Project'"
+      />
+      <div class="absolute inset-0 bg-slate-950/75"></div>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">Start your ERPNext project</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-12">
+        <!-- Left Info Side -->
+        <div class="lg:col-span-5 bg-slate-50 p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-bold mb-4">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Free Discovery Demo
+            </span>
+            <h3 class="font-display text-2xl font-bold text-slate-900 leading-snug">
+              Ready to scale without license fees? Talk to our Muscat team today.
+            </h3>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Share your business goals and our ERPNext architects will prepare a custom live demo focused on your industry and workflows.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-200">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Direct Hotline / WhatsApp</p>
+            <a href="tel:+96893132639" class="inline-flex items-center gap-2 font-display text-xl font-bold text-brand-600 hover:text-brand-700 mt-1">
+              <i data-lucide="phone-call" class="w-5 h-5"></i>
+              +968 93132639
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Compact Form Side -->
+        <div class="lg:col-span-7 p-8 sm:p-10">
+          <form class="lead-form space-y-4" data-form-name="Bottom ERPNext Project CTA">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">First Name *</label>
+                <input type="text" required placeholder="First name" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name *</label>
+                <input type="text" required placeholder="Last name" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
+                <input type="email" required placeholder="you@company.om" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                <input type="tel" required placeholder="+968 93132639" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Brief Message</label>
+              <textarea rows="3" placeholder="Which ERPNext modules are you interested in?" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 transition resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-8 py-3 rounded-lg shadow-md shadow-brand-600/20 transition inline-flex items-center justify-center gap-2">
+              Get Started
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. GET IN TOUCH & MAP SECTION -->
+  <section id="contact" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <!-- Left: Heading + Embedded Google Map -->
+        <div class="lg:col-span-6 space-y-4">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900">Get in touch</h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Visit our Muscat office or reach out via phone, WhatsApp, or email for a quick response.
+          </p>
+          <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm h-72 sm:h-80 w-full">
+            <iframe
+              title="bitpro technologies Muscat Office Map"
+              src="https://www.google.com/maps?q=Al+Ghubrah+South,+Muscat,+Oman&output=embed"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+
+        <!-- Right: Contact Detail Rows -->
+        <div class="lg:col-span-6 lg:pt-16 space-y-5">
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-base font-bold text-slate-900">Office Address</h3>
+              <p class="text-sm text-slate-600 mt-0.5">Al Ghubrah South, Muscat, Sultanate of Oman</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+              <i data-lucide="phone" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-base font-bold text-slate-900">Call / WhatsApp</h3>
+              <a href="tel:+96893132639" class="text-sm font-semibold text-brand-600 hover:underline mt-0.5 inline-block">+968 93132639</a>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+              <i data-lucide="mail" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-base font-bold text-slate-900">Email Us</h3>
+              <a href="mailto:info@bitprotechnologies.com" class="text-sm font-semibold text-brand-600 hover:underline mt-0.5 inline-block">info@bitprotechnologies.com</a>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-base font-bold text-slate-900">Working Hours</h3>
+              <p class="text-sm text-slate-600 mt-0.5">Sunday – Thursday, 8:30 AM – 6:00 PM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. FOOTER -->
+  <footer class="bg-slate-50 border-t border-slate-200 pt-14 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-200">
+        <!-- Brand Info -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center">
+              <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+            </div>
+            <span class="font-display font-bold text-slate-900 text-lg tracking-tight">bitpro <span class="text-brand-600">technologies</span></span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed max-w-xs">
+            Your trusted ERPNext &amp; Frappe Framework Solutions Partner in Muscat, delivering open-source digital transformation across Oman and the GCC.
+          </p>
+          <div class="text-sm text-slate-700 space-y-1">
+            <p><a href="tel:+96893132639" class="hover:text-brand-600 font-medium">+968 93132639</a></p>
+            <p><a href="mailto:info@bitprotechnologies.com" class="hover:text-brand-600">info@bitprotechnologies.com</a></p>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <a href="#" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition">
+              <i data-lucide="linkedin" class="w-4 h-4"></i>
+            </a>
+            <a href="#" aria-label="Twitter" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition">
+              <i data-lucide="twitter" class="w-4 h-4"></i>
+            </a>
+            <a href="https://wa.me/96893132639" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links Columns -->
+        <div class="lg:col-span-3">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 mb-4">ERPNext Solutions</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><a href="#services" class="hover:text-brand-600 transition">Accounting</a></li>
+            <li><a href="#oman-ready" class="hover:text-brand-600 transition">HR &amp; Payroll</a></li>
+            <li><a href="#services" class="hover:text-brand-600 transition">Inventory &amp; Buying</a></li>
+            <li><a href="#services" class="hover:text-brand-600 transition">CRM &amp; Sales</a></li>
+            <li><a href="#industries" class="hover:text-brand-600 transition">Manufacturing</a></li>
+            <li><a href="#industries" class="hover:text-brand-600 transition">POS</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 mb-4">Company</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li><a href="#why-us" class="hover:text-brand-600 transition">About Us</a></li>
+            <li><a href="#services" class="hover:text-brand-600 transition">Services</a></li>
+            <li><a href="#oman-ready" class="hover:text-brand-600 transition">Oman VAT Ready</a></li>
+            <li><a href="#industries" class="hover:text-brand-600 transition">Industries</a></li>
+            <li><a href="#faq" class="hover:text-brand-600 transition">FAQ</a></li>
+            <li><a href="#contact" class="hover:text-brand-600 transition">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-2">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 mb-4">Offices</h4>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span> Oman (Muscat)</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> India</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>&copy; 2026 bitpro technologies. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="hover:text-slate-800 transition">Privacy Policy</a>
+          <a href="#" class="hover:text-slate-800 transition">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP BUTTON -->
+  <a
+    href="https://wa.me/96893132639"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat on WhatsApp"
+    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 flex items-center justify-center transition transform hover:scale-105"
+  >
+    <i data-lucide="message-circle" class="w-7 h-7"></i>
+  </a>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- INTERACTIVE SCRIPTS -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // FAQ Accordion Logic
+    document.querySelectorAll('.faq-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const content = item.querySelector('.faq-content');
+        const isOpen = item.classList.contains('open');
+
+        // Close all other items
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-content').style.maxHeight = null;
+          }
+        });
+
+        // Toggle current item
+        if (isOpen) {
+          item.classList.remove('open');
+          content.style.maxHeight = null;
+        } else {
+          item.classList.add('open');
+          content.style.maxHeight = content.scrollHeight + 'px';
+        }
+      });
+    });
+
+    // Toast Helper Function (no alert/confirm)
+    function showToast(title, message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter bg-slate-900 text-white rounded-xl p-4 shadow-2xl border border-slate-700 flex items-start gap-3';
+      toast.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="text-sm">
+          <p class="font-semibold text-white">${title}</p>
+          <p class="text-slate-300 text-xs mt-0.5">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    // Form Submission Feedback
+    document.querySelectorAll('.lead-form').forEach(form => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formName = form.getAttribute('data-form-name') || 'Request';
+        showToast(
+          'Thank you for reaching out!',
+          `Your ${formName} inquiry has been received. Our Muscat team will contact you shortly.`
+        );
+        form.reset();
+      });
+    });
+  </script>
+</body>
+</html>
