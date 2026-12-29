@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodRestaurant POS — Modern Point of Sale</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+                        'card-hover': '0 12px 24px -8px rgba(15, 23, 42, 0.09), 0 4px 8px -4px rgba(15, 23, 42, 0.04)',
+                        'sidebar': '-8px 0 30px -12px rgba(15, 23, 42, 0.06)',
+                        'teal-glow': '0 8px 20px -6px rgba(13, 148, 136, 0.38)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .menu-card:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.38), 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+            border-color: #0d9488;
+        }
+
+        @keyframes rowFlash {
+            0% { background-color: #ccfbf1; }
+            100% { background-color: transparent; }
+        }
+        .cart-row-flash { animation: rowFlash 0.55s ease-out; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 10px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-anim { animation: toastIn 0.2s ease-out; }
+
+        /* Thermal Receipt Print Styles (58mm/80mm) */
+        @media print {
+            body * { visibility: hidden; }
+            #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+            #receiptPrintArea {
+                position: fixed;
+                inset: 0;
+                margin: 0 auto;
+                padding: 12px;
+                background: #ffffff;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100%;
+                max-width: 80mm;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-slate-100 text-slate-900 overflow-x-hidden selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Main Split Layout -->
+    <div class="flex flex-col lg:flex-row min-h-screen lg:h-screen lg:overflow-hidden">
+
+        <!-- LEFT WORKSPACE -->
+        <div class="flex-1 flex flex-col min-w-0 lg:h-full lg:overflow-hidden">
+
+            <!-- 1. TOP NAVIGATION BAR -->
+            <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0 z-20">
+                <!-- Brand + Live Clock -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm font-display font-extrabold text-sm">
+                        FR
+                    </div>
+                    <div class="hidden sm:block leading-tight">
+                        <div class="text-sm font-extrabold text-slate-900 font-display tracking-tight">FoodRestaurant <span class="text-brand-600">POS</span></div>
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 tabular-nums">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                            </span>
+                            <span id="liveClock">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Search Bar (Ctrl+K / /) -->
+                <div class="relative flex-1 max-w-md group">
+                    <svg class="w-4 h-4 text-slate-400 group-focus-within:text-brand-600 transition absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Search menu, orders, tables..."
+                        class="w-full pl-10 pr-20 py-2 text-sm bg-slate-100 border border-transparent rounded-xl text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition"
+                    >
+                    <kbd class="hidden sm:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-200 rounded-md pointer-events-none">
+                        Ctrl+K
+                    </kbd>
+                </div>
+
+                <!-- Action Icons & Profile -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Held Orders Recall Trigger -->
+                    <button id="openHeldBtn" type="button" class="relative h-10 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition" title="Recall Held Orders">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="hidden md:inline">Held</span>
+                        <span id="heldCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold tabular-nums">0</span>
+                    </button>
+
+                    <!-- Keyboard Shortcuts (?) -->
+                    <button id="shortcutsBtn" type="button" class="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-brand-700 hover:bg-brand-50 border border-transparent hover:border-brand-100 transition font-extrabold text-sm" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+                        ?
+                    </button>
+
+                    <!-- Full-screen Toggle -->
+                    <button id="fullscreenBtn" type="button" class="hidden sm:flex w-10 h-10 items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                    </button>
+
+                    <!-- Notification Bell -->
+                    <button id="notifBtn" type="button" class="relative w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="Notifications" aria-label="Notifications">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-2 right-2 flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500 ring-2 ring-white"></span>
+                        </span>
+                    </button>
+
+                    <!-- User Profile -->
+                    <div class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 hover:border-slate-300 transition cursor-pointer">
+                        <img
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80"
+                            onerror="this.onerror=null; this.src='https://placehold.co/80x80/0d9488/ffffff?text=S'"
+                            alt="Sohan"
+                            class="w-7 h-7 rounded-full object-cover ring-2 ring-white"
+                        >
+                        <div class="hidden xl:flex flex-col leading-none">
+                            <span class="text-xs font-bold text-slate-800 font-display">Sohan</span>
+                            <span class="text-[10px] text-slate-500 font-medium mt-0.5">Admin</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SCROLLABLE MAIN WORKSPACE -->
+            <main class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-4 space-y-5">
+
+                <!-- 2. HORIZONTAL ORDER QUEUE STRIP -->
+                <section aria-label="Order Queue">
+                    <div class="flex items-center justify-between gap-4 border-b border-slate-200 mb-3">
+                        <div id="orderTabs" class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"></div>
+                        <button id="newQuickOrderBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 mb-2 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 transition shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>New Order</span>
+                        </button>
+                    </div>
+                    <div id="orderQueueContainer" class="flex gap-3 overflow-x-auto pb-2 custom-scroll"></div>
+                </section>
+
+                <!-- 3. INTERACTIVE MENU SECTION -->
+                <section aria-label="Menu Catalog">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 mb-4">
+                        <div id="menuTabs" class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"></div>
+                        <div class="hidden md:flex items-center gap-2 pb-2 text-xs text-slate-500">
+                            <span id="menuCountLabel" class="font-medium">Showing 12 dishes</span>
+                        </div>
+                    </div>
+
+                    <!-- 4-Column Responsive Menu Grid -->
+                    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 pb-8"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- 4. RIGHT CHECKOUT SIDEBAR -->
+        <aside class="w-full lg:w-[30%] lg:min-w-[360px] lg:max-w-[430px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shadow-sidebar flex flex-col lg:h-full shrink-0 z-10">
+
+            <!-- Sidebar Header -->
+            <div class="px-5 pt-4 pb-3 border-b border-slate-200 space-y-2.5 shrink-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <select id="tableSelect" class="text-base font-extrabold text-slate-900 font-display bg-transparent hover:text-brand-700 focus:outline-none cursor-pointer pr-1" aria-label="Select Table">
+                                <option value="Table 01">Table No #01</option>
+                                <option value="Table 02">Table No #02</option>
+                                <option value="Table 03">Table No #03</option>
+                                <option value="Table 04" selected>Table No #04</option>
+                                <option value="Table 05">Table No #05</option>
+                                <option value="Table 06">Table No #06</option>
+                                <option value="Table 07">Table No #07</option>
+                                <option value="Table 08">Table No #08</option>
+                                <option value="Table 09">Table No #09</option>
+                                <option value="Table 10">Table No #10</option>
+                                <option value="Table 11">Table No #11</option>
+                                <option value="Table 12">Table No #12</option>
+                            </select>
+                            <span id="sidebarOrderTypeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-brand-700 border border-brand-200/70">Dine In</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                            <span id="sidebarOrderId" class="font-semibold text-slate-400 tabular-nums">Order ID: #F0030</span>
+                            <span class="text-slate-300">•</span>
+                            <label class="inline-flex items-center gap-1">
+                                <span class="font-medium">Guests:</span>
+                                <input id="inlineGuestInput" type="number" min="1" max="30" value="2" class="w-11 px-1 py-0.5 text-center text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-md tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
+                            </label>
+                        </div>
+                    </div>
+                    <button id="clearCartBtn" type="button" class="w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-100 transition shrink-0" title="Clear Cart" aria-label="Clear Cart">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Segmented Order Type Pill -->
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-xl">
+                    <button type="button" data-order-type="Dine In" class="order-type-btn min-h-[34px] rounded-lg text-[11px] font-bold transition">Dine In</button>
+                    <button type="button" data-order-type="Take Away" class="order-type-btn min-h-[34px] rounded-lg text-[11px] font-bold transition">Take Away</button>
+                    <button type="button" data-order-type="Delivery" class="order-type-btn min-h-[34px] rounded-lg text-[11px] font-bold transition">Delivery</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Ordered Items + Kitchen Notes -->
+            <div class="flex-1 overflow-y-auto custom-scroll px-5 py-3 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Ordered Items</h3>
+                    <span id="cartItemCountBadge" class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full tabular-nums">5 items</span>
+                </div>
+
+                <div id="orderedItemsList" class="space-y-2"></div>
+
+                <!-- Quick Kitchen Note Chips -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kitchen Note</span>
+                        <button id="clearNoteBtn" type="button" class="hidden text-[10px] font-semibold text-rose-600 hover:underline">Clear</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                        <button type="button" data-quick-note="No spicy" class="quick-note-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200/80 text-[11px] font-semibold text-slate-600 transition">No spicy</button>
+                        <button type="button" data-quick-note="Extra sauce" class="quick-note-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200/80 text-[11px] font-semibold text-slate-600 transition">Extra sauce</button>
+                        <button type="button" data-quick-note="Allergy" class="quick-note-btn px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-[11px] font-semibold text-rose-700 transition">Allergy</button>
+                        <button type="button" data-quick-note="Less ice" class="quick-note-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200/80 text-[11px] font-semibold text-slate-600 transition">Less ice</button>
+                    </div>
+                    <input id="kitchenNoteInput" type="text" placeholder="Add special instructions..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition">
+                </div>
+            </div>
+
+            <!-- Financial Summary & Checkout -->
+            <div class="px-5 pt-3 pb-4 border-t border-slate-200 bg-white space-y-3 shrink-0">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-sm">
+                    <div class="flex justify-between text-slate-500">
+                        <span class="text-xs font-medium">Subtotal</span>
+                        <span id="subtotalText" class="text-xs font-semibold text-slate-800 tabular-nums">$67.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span class="text-xs font-medium">Tax (10%)</span>
+                        <span id="taxText" class="text-xs font-semibold text-slate-800 tabular-nums">$6.70</span>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-500">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input id="donationToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-brand-600 cursor-pointer">
+                            <span class="text-xs font-medium">Donation</span>
+                        </label>
+                        <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                            <span class="text-slate-400 text-xs">$</span>
+                            <input id="donationInput" type="number" step="0.50" min="0" value="2.00" class="w-12 text-right text-xs font-semibold text-slate-800 tabular-nums focus:outline-none bg-transparent">
+                        </div>
+                    </div>
+                    <div class="pt-2 mt-1 border-t border-dashed border-slate-300 flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-900 font-display">Total Payable</span>
+                        <span id="totalPayableText" class="text-xl font-extrabold text-brand-700 font-display tabular-nums">$75.70</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector (F2 / F3 / F4) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Payment Method</span>
+                        <span class="text-[10px] font-semibold text-slate-400">F2 / F3 / F4</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-method="Cash" class="pay-btn"></button>
+                        <button type="button" data-method="Card" class="pay-btn"></button>
+                        <button type="button" data-method="Scan" class="pay-btn"></button>
+                    </div>
+                </div>
+
+                <!-- Cash Tender & Change Calculator -->
+                <div id="cashTenderPanel" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="cashTenderInput" class="text-[11px] font-bold text-emerald-900 uppercase tracking-wider">Cash Tender</label>
+                        <div class="flex items-center gap-1 bg-white border border-emerald-200 rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-emerald-500/20">
+                            <span class="text-xs font-bold text-emerald-700">$</span>
+                            <input id="cashTenderInput" type="number" step="0.50" min="0" placeholder="0.00" class="w-20 text-right text-sm font-extrabold text-slate-900 tabular-nums focus:outline-none bg-transparent">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" data-cash-quick="exact" class="cash-quick-btn py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-800 transition">Exact</button>
+                        <button type="button" data-cash-quick="10" class="cash-quick-btn py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-slate-700 tabular-nums transition">$10</button>
+                        <button type="button" data-cash-quick="20" class="cash-quick-btn py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-slate-700 tabular-nums transition">$20</button>
+                        <button type="button" data-cash-quick="50" class="cash-quick-btn py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-slate-700 tabular-nums transition">$50</button>
+                        <button type="button" data-cash-quick="100" class="cash-quick-btn py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-slate-700 tabular-nums transition">$100</button>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-emerald-200/80">
+                        <span class="text-xs font-bold text-emerald-900">Change Due</span>
+                        <span id="changeDueText" class="text-base font-extrabold text-emerald-700 font-display tabular-nums">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Hold (F8) + Complete Order (F9) -->
+                <div class="grid grid-cols-5 gap-2">
+                    <button id="holdOrderBtn" type="button" class="col-span-2 min-h-[46px] px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold font-display text-xs transition flex flex-col items-center justify-center leading-tight" title="Hold Order (F8)">
+                        <span>Hold Order</span>
+                        <span class="text-[10px] font-semibold text-amber-600">F8</span>
+                    </button>
+                    <button id="completeOrderBtn" type="button" class="col-span-3 min-h-[46px] rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 active:scale-[0.99] text-white font-bold font-display text-sm shadow-teal-glow transition flex items-center justify-center gap-1.5" title="Complete Order (F9 / Ctrl+Enter)">
+                        <span>Complete Order</span>
+                        <span class="text-[10px] font-semibold bg-white/20 px-1.5 py-0.5 rounded">F9</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 5A. MODAL: KEYBOARD SHORTCUTS (?) -->
+    <div id="shortcutsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[3px] p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 font-display">Keyboard Shortcuts</h3>
+                    <p class="text-xs text-slate-500">Navigate and check out without touching the mouse.</p>
+                </div>
+                <button id="closeShortcutsBtn" type="button" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Focus Search Bar</span><div class="flex gap-1"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">/</kbd><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">Ctrl+K</kbd></div></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Move Focus Across Menu</span><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">Arrow Keys</kbd></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Add Focused Dish</span><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">Enter</kbd></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Adjust Focused Dish Qty</span><div class="flex gap-1"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">-</kbd><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">+</kbd></div></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Cash / Card / Scan</span><div class="flex gap-1"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">F2</kbd><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">F3</kbd><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">F4</kbd></div></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Hold / Park Order</span><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">F8</kbd></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Complete Order & Receipt</span><div class="flex gap-1"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">F9</kbd><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">Ctrl+Enter</kbd></div></div>
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50"><span class="font-medium text-slate-700">Close Modal / Clear Search</span><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded font-bold text-slate-600">Esc</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5B. MODAL: HELD / PARKED ORDERS DRAWER -->
+    <div id="heldOrdersModal" class="fixed inset-0 z-50 hidden items-center justify-end bg-slate-900/45 backdrop-blur-[3px]">
+        <div class="bg-white h-full w-full max-w-sm shadow-2xl border-l border-slate-200 flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 font-display">Held Orders</h3>
+                    <p class="text-xs text-slate-500">Restore a parked order back to the register.</p>
+                </div>
+                <button id="closeHeldBtn" type="button" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xl font-bold">&times;</button>
+            </div>
+            <div id="heldOrdersList" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 5C. MODAL: DIGITAL THERMAL RECEIPT -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[3px] p-4">
+        <div id="receiptPrintArea" class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="bg-gradient-to-br from-brand-600 to-brand-700 px-6 py-5 text-center text-white">
+                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-extrabold font-display">Payment Completed</h3>
+                <p id="receiptSubtitle" class="text-xs text-teal-100 mt-0.5 tabular-nums"></p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex justify-between text-xs text-slate-500 pb-3 border-b border-dashed border-slate-300">
+                    <div>
+                        <div class="font-bold text-slate-900">FoodRestaurant POS</div>
+                        <div id="receiptDateTime" class="mt-0.5 tabular-nums"></div>
+                        <div id="receiptOrderType" class="mt-0.5 text-slate-600 font-medium"></div>
+                    </div>
+                    <div class="text-right">
+                        <div id="receiptOrderId" class="font-bold text-slate-900 tabular-nums"></div>
+                        <div id="receiptMethod" class="mt-0.5 font-semibold text-brand-700"></div>
+                    </div>
+                </div>
+
+                <div id="receiptItems" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+
+                <div id="receiptNote" class="hidden text-[11px] bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-amber-800"></div>
+
+                <div class="pt-3 border-t border-dashed border-slate-300 space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="receiptSubtotal" class="font-medium text-slate-800 tabular-nums"></span></div>
+                    <div class="flex justify-between text-slate-500"><span>Tax (10%)</span><span id="receiptTax" class="font-medium text-slate-800 tabular-nums"></span></div>
+                    <div class="flex justify-between text-slate-500"><span>Donation</span><span id="receiptDonation" class="font-medium text-slate-800 tabular-nums"></span></div>
+                    <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                        <span>Total Paid</span>
+                        <span id="receiptTotal" class="text-brand-700 tabular-nums"></span>
+                    </div>
+                    <div id="receiptCashInfo" class="hidden pt-1 space-y-1 text-[11px] text-emerald-700 font-semibold">
+                        <div class="flex justify-between"><span>Cash Tendered</span><span id="receiptTendered" class="tabular-nums"></span></div>
+                        <div class="flex justify-between"><span>Change Given</span><span id="receiptChange" class="tabular-nums"></span></div>
+                    </div>
+                </div>
+
+                <p class="text-center text-[11px] text-slate-400 pt-1">Thank you for dining with us!</p>
+
+                <div class="flex gap-2.5 pt-1 no-print">
+                    <button id="printReceiptBtn" type="button" class="flex-1 min-h-[42px] rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>Print Receipt</span>
+                    </button>
+                    <button id="closeConfirmBtn" type="button" class="flex-1 min-h-[42px] rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-bold text-white shadow-sm transition">
+                        New Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700/60 toast-anim">
+        <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+        <span id="toastText">Ready</span>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------- DATA ----------
+            const orderTabMeta = [
+                { key: 'All', label: 'All' },
+                { key: 'Dine in', label: 'Dine in' },
+                { key: 'Wait List', label: 'Wait List' },
+                { key: 'Take Away', label: 'Take Away' },
+                { key: 'Served', label: 'Served' },
+            ];
+
+            const initialOrders = [
+                { id: '#F0027', table: 'Table 03', itemsCount: 8, timeAgo: '2 mins ago', status: 'In Kitchen', queueGroup: 'Dine in', orderType: 'Dine In', guests: 4, note: '' },
+                { id: '#F0028', table: 'Table 07', itemsCount: 5, timeAgo: '5 mins ago', status: 'Wait List', queueGroup: 'Wait List', orderType: 'Dine In', guests: 3, note: 'Window seat' },
+                { id: '#F0029', table: 'Table 12', itemsCount: 3, timeAgo: '15 mins ago', status: 'Ready', queueGroup: 'Take Away', orderType: 'Take Away', guests: 2, note: '' },
+                { id: '#F0030', table: 'Table 04', itemsCount: 5, timeAgo: '20 mins ago', status: 'In Progress', queueGroup: 'Dine in', orderType: 'Dine In', guests: 2, note: '' },
+                { id: '#F0031', table: 'Table 09', itemsCount: 6, timeAgo: '25 mins ago', status: 'Served', queueGroup: 'Served', orderType: 'Dine In', guests: 5, note: '' },
+            ];
+
+            const statusStyles = {
+                'In Kitchen': { border: 'border-l-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                'Wait List':  { border: 'border-l-amber-500',   badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+                'On Hold':    { border: 'border-l-amber-500',   badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+                'Ready':      { border: 'border-l-violet-500',  badge: 'bg-violet-50 text-violet-700 border-violet-200' },
+                'In Progress':{ border: 'border-l-sky-500',     badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+                'Served':     { border: 'border-l-brand-600',   badge: 'bg-teal-50 text-brand-700 border-brand-200' },
+            };
+
+            const menuTabMeta = ['All Menu', 'Special', 'Soups', 'Desserts', 'Chickens'];
+
+            const menuItems = [
+                { id: 1,  name: 'Grilled Salmon Steak',      subtitle: 'Lemon herb butter · Greens',    price: 15.00, qty: 0, category: 'Special',  emoji: '🐟', img: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=400&q=80' },
+                { id: 2,  name: 'Tofu Poke Bowl',            subtitle: 'Sesame glaze · Avocado rice',   price: 7.00,  qty: 0, category: 'Special',  emoji: '🥗', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80' },
+                { id: 3,  name: 'Pasta with Roast Beef',     subtitle: 'Rich tomato basil · Herbs',     price: 10.00, qty: 2, category: 'Special',  emoji: '🍝', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=400&q=80' },
+                { id: 4,  name: 'Beef Steak',                subtitle: 'Char-grilled · Garlic butter',  price: 30.00, qty: 0, category: 'Special',  emoji: '🥩', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80' },
+                { id: 5,  name: 'Shrimp Rice Bowl',          subtitle: 'Garlic chili · Jasmine rice',   price: 6.00,  qty: 2, category: 'Special',  emoji: '🍤', img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=400&q=80' },
+                { id: 6,  name: 'Apple Stuffed Pancake',     subtitle: 'Cinnamon maple · Warm caramel', price: 35.00, qty: 1, category: 'Desserts', emoji: '🥞', img: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=400&q=80' },
+                { id: 7,  name: 'Caesar Salad',              subtitle: 'Crisp romaine · Parmesan',      price: 8.00,  qty: 0, category: 'Soups',    emoji: '🥬', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80' },
+                { id: 8,  name: 'Margherita Pizza',          subtitle: 'Wood-fired · Fresh mozzarella', price: 12.00, qty: 0, category: 'Chickens', emoji: '🍕', img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80' },
+                { id: 9,  name: 'Creamy Mushroom Soup',      subtitle: 'Truffle oil · Sourdough',       price: 9.00,  qty: 0, category: 'Soups',    emoji: '🍲', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80' },
+                { id: 10, name: 'Roasted Tomato Soup',       subtitle: 'Slow roasted · Crème fraîche',  price: 7.50,  qty: 0, category: 'Soups',    emoji: '🥣', img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=400&q=80' },
+                { id: 11, name: 'Chocolate Lava Cake',       subtitle: 'Molten center · Vanilla bean',  price: 11.00, qty: 0, category: 'Desserts', emoji: '🍰', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80' },
+                { id: 12, name: 'Herb Roasted Chicken',      subtitle: 'Crispy skin · Thyme jus',       price: 18.00, qty: 0, category: 'Chickens', emoji: '🍗', img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=400&q=80' },
+            ];
+
+            // ---------- STATE ----------
+            const state = {
+                orders: JSON.parse(JSON.stringify(initialOrders)),
+                heldOrders: [], // parked carts
+                orderCarts: { '#F0030': { 3: 2, 5: 2, 6: 1 } },
+                activeOrderTab: 'All',
+                selectedOrderId: '#F0030',
+                activeMenuTab: 'All Menu',
+                searchQuery: '',
+                paymentMethod: 'Card',
+                orderType: 'Dine In',
+                cashTendered: '',
+                donationEnabled: true,
+                donationAmount: 2.00,
+                nextOrderNumber: 32,
+                lastUpdatedItemId: null,
+            };
+
+            // ---------- DOM REFS ----------
+            const liveClockEl = document.getElementById('liveClock');
+            const searchInput = document.getElementById('searchInput');
+            const openHeldBtn = document.getElementById('openHeldBtn');
+            const heldCountBadge = document.getElementById('heldCountBadge');
+            const shortcutsBtn = document.getElementById('shortcutsBtn');
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const notifBtn = document.getElementById('notifBtn');
+            const newQuickOrderBtn = document.getElementById('newQuickOrderBtn');
+
+            const orderTabsEl = document.getElementById('orderTabs');
+            const orderQueueEl = document.getElementById('orderQueueContainer');
+            const menuTabsEl = document.getElementById('menuTabs');
+            const menuCountLabel = document.getElementById('menuCountLabel');
+            const menuGridEl = document.getElementById('menuGrid');
+
+            const tableSelect = document.getElementById('tableSelect');
+            const sidebarOrderTypeBadge = document.getElementById('sidebarOrderTypeBadge');
+            const sidebarOrderId = document.getElementById('sidebarOrderId');
+            const inlineGuestInput = document.getElementById('inlineGuestInput');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            const cartItemCountBadge = document.getElementById('cartItemCountBadge');
+            const orderedItemsList = document.getElementById('orderedItemsList');
+            const kitchenNoteInput = document.getElementById('kitchenNoteInput');
+            const clearNoteBtn = document.getElementById('clearNoteBtn');
+
+            const subtotalText = document.getElementById('subtotalText');
+            const taxText = document.getElementById('taxText');
+            const donationToggle = document.getElementById('donationToggle');
+            const donationInput = document.getElementById('donationInput');
+            const totalPayableText = document.getElementById('totalPayableText');
+
+            const cashTenderPanel = document.getElementById('cashTenderPanel');
+            const cashTenderInput = document.getElementById('cashTenderInput');
+            const changeDueText = document.getElementById('changeDueText');
+            const holdOrderBtn = document.getElementById('holdOrderBtn');
+            const completeOrderBtn = document.getElementById('completeOrderBtn');
+
+            const shortcutsModal = document.getElementById('shortcutsModal');
+            const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
+            const heldOrdersModal = document.getElementById('heldOrdersModal');
+            const closeHeldBtn = document.getElementById('closeHeldBtn');
+            const heldOrdersList = document.getElementById('heldOrdersList');
+
+            const confirmModal = document.getElementById('confirmModal');
+            const printReceiptBtn = document.getElementById('printReceiptBtn');
+            const closeConfirmBtn = document.getElementById('closeConfirmBtn');
+
+            const toastEl = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            let toastTimer = null;
+
+            // ---------- HELPERS ----------
+            const money = (n) => '$' + Number(n || 0).toFixed(2);
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toastEl.classList.remove('hidden');
+                toastEl.classList.add('flex');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.add('hidden');
+                    toastEl.classList.remove('flex');
+                }, 2400);
+            }
+
+            function getSelectedOrder() {
+                return state.orders.find(o => o.id === state.selectedOrderId) || state.orders[0];
+            }
+
+            function saveCartSnapshot(orderId) {
+                if (!orderId) return;
+                const snap = {};
+                menuItems.forEach(item => { if (item.qty > 0) snap[item.id] = item.qty; });
+                state.orderCarts[orderId] = snap;
+            }
+
+            function loadCartSnapshot(orderId) {
+                const snap = state.orderCarts[orderId] || {};
+                menuItems.forEach(item => { item.qty = snap[item.id] || 0; });
+            }
+
+            function getTotals() {
+                const subtotal = menuItems.reduce((sum, i) => sum + i.qty * i.price, 0);
+                const tax = subtotal * 0.10;
+                const donation = (subtotal > 0 && state.donationEnabled) ? (parseFloat(state.donationAmount) || 0) : 0;
+                return { subtotal, tax, donation, total: subtotal + tax + donation };
+            }
+
+            function updateClock() {
+                const now = new Date();
+                liveClockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+                    ' · ' + now.toLocaleDateString([], { month: 'short', day: 'numeric' });
+            }
+
+            function createNewOrderTicket() {
+                const newId = `#F00${state.nextOrderNumber++}`;
+                const nextTable = `Table ${String((state.nextOrderNumber % 12) + 1).padStart(2, '0')}`;
+                const ticket = {
+                    id: newId,
+                    table: nextTable,
+                    itemsCount: 0,
+                    timeAgo: 'Just now',
+                    status: 'In Progress',
+                    queueGroup: 'Dine in',
+                    orderType: 'Dine In',
+                    guests: 2,
+                    note: '',
+                };
+                state.orders.unshift(ticket);
+                state.selectedOrderId = newId;
+                state.orderType = 'Dine In';
+                state.cashTendered = '';
+                cashTenderInput.value = '';
+                menuItems.forEach(i => { i.qty = 0; });
+                return ticket;
+            }
+
+            // ---------- RENDER: ORDER TABS & QUEUE ----------
+            function renderOrderTabs() {
+                orderTabsEl.innerHTML = orderTabMeta.map(tab => {
+                    const count = tab.key === 'All'
+                        ? state.orders.length
+                        : state.orders.filter(o => o.queueGroup === tab.key || o.status === tab.key).length;
+                    const active = state.activeOrderTab === tab.key;
+                    return `
+                        <button type="button" data-order-tab="${tab.key}" class="relative pb-2.5 text-sm whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'text-brand-700 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+                            <span>${tab.label}</span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${active ? 'bg-brand-50 text-brand-700 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'}">${String(count).padStart(2, '0')}</span>
+                            ${active ? '<span class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-600 rounded-full"></span>' : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                orderTabsEl.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.activeOrderTab = btn.dataset.orderTab;
+                        renderOrderTabs();
+                        renderOrderQueue();
+                    });
+                });
+            }
+
+            function renderOrderQueue() {
+                const q = state.searchQuery.trim().toLowerCase();
+                const list = state.orders.filter(o => {
+                    const matchesTab = state.activeOrderTab === 'All' || o.queueGroup === state.activeOrderTab || o.status === state.activeOrderTab;
+                    const matchesQ = !q || o.id.toLowerCase().includes(q) || o.table.toLowerCase().includes(q) || o.status.toLowerCase().includes(q);
+                    return matchesTab && matchesQ;
+                });
+
+                if (list.length === 0) {
+                    orderQueueEl.innerHTML = `<div class="w-full py-5 px-4 text-center text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">No orders match your filter.</div>`;
+                    return;
+                }
+
+                orderQueueEl.innerHTML = list.map(o => {
+                    const st = statusStyles[o.status] || statusStyles['In Progress'];
+                    const selected = o.id === state.selectedOrderId;
+                    return `
+                        <button type="button" data-order-id="${o.id}" class="text-left shrink-0 w-[195px] p-3.5 rounded-2xl bg-white border border-l-4 ${st.border} shadow-soft hover:shadow-card-hover hover:-translate-y-0.5 transition-all ${selected ? 'border-brand-600 ring-2 ring-brand-600/15 bg-brand-50/30' : 'border-slate-200'}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-900 font-display tabular-nums">Order ${o.id}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${st.badge}">${o.status}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1.5">
+                                <span class="font-semibold text-slate-700">${o.table}</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="tabular-nums">${o.itemsCount} items</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 text-[10px]">
+                                <span class="text-slate-400 font-medium">${o.timeAgo}</span>
+                                <span class="font-bold text-brand-700">${selected ? 'Active' : 'Select →'}</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                orderQueueEl.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveCartSnapshot(state.selectedOrderId);
+                        state.selectedOrderId = btn.dataset.orderId;
+                        loadCartSnapshot(state.selectedOrderId);
+                        const order = getSelectedOrder();
+                        if (order && order.orderType) state.orderType = order.orderType;
+                        renderOrderQueue();
+                        renderMenuGrid();
+                        renderSidebar();
+                        showToast(`Loaded Order ${state.selectedOrderId}`);
+                    });
+                });
+            }
+
+            // ---------- RENDER: MENU TABS & GRID ----------
+            function renderMenuTabs() {
+                menuTabsEl.innerHTML = menuTabMeta.map(cat => {
+                    const count = cat === 'All Menu' ? menuItems.length : menuItems.filter(i => i.category === cat).length;
+                    const active = state.activeMenuTab === cat;
+                    return `
+                        <button type="button" data-menu-tab="${cat}" class="relative pb-2.5 text-sm whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'text-brand-700 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+                            <span>${cat}</span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${active ? 'bg-brand-50 text-brand-700 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'}">${count}</span>
+                            ${active ? '<span class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-600 rounded-full"></span>' : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                menuTabsEl.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.activeMenuTab = btn.dataset.menuTab;
+                        renderMenuTabs();
+                        renderMenuGrid();
+                    });
+                });
+            }
+
+            function renderMenuGrid() {
+                const q = state.searchQuery.trim().toLowerCase();
+                const filtered = menuItems.filter(item => {
+                    const matchCat = state.activeMenuTab === 'All Menu' || item.category === state.activeMenuTab;
+                    const matchQ = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q);
+                    return matchCat && matchQ;
+                });
+
+                menuCountLabel.textContent = `Showing ${filtered.length} dish${filtered.length === 1 ? '' : 'es'}`;
+
+                if (filtered.length === 0) {
+                    menuGridEl.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">No dishes match "<span class="font-semibold text-slate-600">${state.searchQuery}</span>".</div>`;
+                    return;
+                }
+
+                menuGridEl.innerHTML = filtered.map((item, idx) => {
+                    const active = item.qty > 0;
+                    return `
+                        <div tabindex="0" data-menu-idx="${idx}" data-menu-id="${item.id}" class="menu-card group relative rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between cursor-pointer ${active ? 'bg-brand-50/40 border-brand-600 ring-2 ring-brand-600/15 shadow-card-hover' : 'bg-white border-slate-200 shadow-soft hover:shadow-card-hover hover:-translate-y-0.5'}">
+                            ${active ? `<span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-bold shadow-sm tabular-nums">${item.qty} in cart</span>` : ''}
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full overflow-hidden bg-gradient-to-br from-slate-100 to-teal-50 ring-4 ring-white shadow-md flex items-center justify-center">
+                                <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\\'text-4xl\\'>${item.emoji}</span>'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            </div>
+                            <div class="text-center mt-3 mb-3.5">
+                                <h4 class="text-sm font-bold text-slate-900 font-display line-clamp-1">${item.name}</h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${item.subtitle}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                                <span class="text-sm font-extrabold text-slate-900 font-display tabular-nums">${money(item.price)}</span>
+                                <div class="flex items-center rounded-full border p-0.5 ${active ? 'bg-white border-brand-200' : 'bg-slate-100 border-slate-200'}">
+                                    <button type="button" data-action="dec" data-id="${item.id}" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition font-bold text-base" aria-label="Decrease ${item.name}">−</button>
+                                    <span class="w-7 text-center text-xs font-extrabold tabular-nums ${active ? 'text-brand-700' : 'text-slate-700'}">${item.qty}</span>
+                                    <button type="button" data-action="inc" data-id="${item.id}" class="w-10 h-10 rounded-full flex items-center justify-center bg-brand-600 hover:bg-brand-700 text-white transition font-bold text-base shadow-xs" aria-label="Increase ${item.name}">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // +/- Buttons
+                menuGridEl.querySelectorAll('button[data-action]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        adjustItemQty(Number(btn.dataset.id), btn.dataset.action === 'inc' ? 1 : -1);
+                    });
+                });
+
+                // Card Click + Keyboard Navigation (Arrows, Enter, -, +)
+                menuGridEl.querySelectorAll('.menu-card').forEach(card => {
+                    const id = Number(card.dataset.menuId);
+                    card.addEventListener('click', () => adjustItemQty(id, 1));
+                    card.addEventListener('keydown', (e) => {
+                        const idx = Number(card.dataset.menuIdx);
+                        const cards = Array.from(menuGridEl.querySelectorAll('.menu-card'));
+                        const cols = window.innerWidth >= 1280 ? 4 : window.innerWidth >= 768 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+
+                        if (e.key === 'Enter' || e.key === ' ' || e.key === '+' || e.key === '=') {
+                            e.preventDefault();
+                            adjustItemQty(id, 1, true);
+                        } else if (e.key === '-' || e.key === '_') {
+                            e.preventDefault();
+                            adjustItemQty(id, -1, true);
+                        } else if (e.key === 'ArrowRight' && idx + 1 < cards.length) {
+                            e.preventDefault();
+                            cards[idx + 1].focus();
+                        } else if (e.key === 'ArrowLeft' && idx - 1 >= 0) {
+                            e.preventDefault();
+                            cards[idx - 1].focus();
+                        } else if (e.key === 'ArrowDown' && idx + cols < cards.length) {
+                            e.preventDefault();
+                            cards[idx + cols].focus();
+                        } else if (e.key === 'ArrowUp' && idx - cols >= 0) {
+                            e.preventDefault();
+                            cards[idx - cols].focus();
+                        }
+                    });
+                });
+            }
+
+            function adjustItemQty(id, delta, restoreFocus = false) {
+                const item = menuItems.find(m => m.id === id);
+                if (!item) return;
+                const next = item.qty + delta;
+                if (next < 0) return;
+                item.qty = next;
+                state.lastUpdatedItemId = id;
+                saveCartSnapshot(state.selectedOrderId);
+                renderMenuGrid();
+                renderSidebar();
+                if (delta > 0) showToast(`Added ${item.name}`);
+                if (restoreFocus) {
+                    const el = menuGridEl.querySelector(`.menu-card[data-menu-id="${id}"]`);
+                    if (el) el.focus();
+                }
+            }
+
+            // ---------- RENDER: SIDEBAR ----------
+            function renderSidebar() {
+                const order = getSelectedOrder();
+                if (order) {
+                    tableSelect.value = order.table;
+                    sidebarOrderId.textContent = `Order ID: ${order.id}`;
+                    inlineGuestInput.value = order.guests || 2;
+                    kitchenNoteInput.value = order.note || '';
+                    clearNoteBtn.classList.toggle('hidden', !order.note);
+                }
+                sidebarOrderTypeBadge.textContent = state.orderType;
+
+                document.querySelectorAll('.order-type-btn').forEach(btn => {
+                    const active = btn.dataset.orderType === state.orderType;
+                    btn.className = active
+                        ? 'order-type-btn min-h-[34px] rounded-lg text-[11px] font-bold bg-white text-brand-700 shadow-xs border border-slate-200 transition'
+                        : 'order-type-btn min-h-[34px] rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
+                });
+
+                const cartItems = menuItems.filter(i => i.qty > 0);
+                const totalQty = cartItems.reduce((s, i) => s + i.qty, 0);
+                cartItemCountBadge.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
+
+                if (cartItems.length === 0) {
+                    orderedItemsList.innerHTML = `
+                        <div class="text-center py-8 px-4 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <div class="text-2xl mb-1.5">🍽️</div>
+                            <div class="font-semibold text-slate-600">Cart is empty</div>
+                            <div class="mt-0.5">Tap dishes from the menu to start.</div>
+                        </div>`;
+                } else {
+                    orderedItemsList.innerHTML = cartItems.map(item => `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-100 hover:border-slate-200 transition ${state.lastUpdatedItemId === item.id ? 'cart-row-flash' : ''}">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-800 truncate">${item.name}</div>
+                                <div class="text-[11px] text-slate-400 tabular-nums">${money(item.price)} each</div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition">−</button>
+                                <span class="w-6 text-center text-xs font-extrabold text-slate-900 tabular-nums">${item.qty}</span>
+                                <button type="button" data-cart-inc="${item.id}" class="w-7 h-7 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center transition">+</button>
+                            </div>
+                            <span class="text-xs font-bold text-slate-900 tabular-nums w-14 text-right">${money(item.qty * item.price)}</span>
+                            <button type="button" data-cart-del="${item.id}" class="w-7 h-7 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" title="Remove item">&times;</button>
+                        </div>
+                    `).join('');
+
+                    state.lastUpdatedItemId = null;
+
+                    orderedItemsList.querySelectorAll('[data-cart-inc]').forEach(b => b.addEventListener('click', () => adjustItemQty(Number(b.dataset.cartInc), 1)));
+                    orderedItemsList.querySelectorAll('[data-cart-dec]').forEach(b => b.addEventListener('click', () => adjustItemQty(Number(b.dataset.cartDec), -1)));
+                    orderedItemsList.querySelectorAll('[data-cart-del]').forEach(b => b.addEventListener('click', () => {
+                        const item = menuItems.find(m => m.id === Number(b.dataset.cartDel));
+                        if (item) {
+                            item.qty = 0;
+                            saveCartSnapshot(state.selectedOrderId);
+                            renderMenuGrid();
+                            renderSidebar();
+                            showToast(`Removed ${item.name}`);
+                        }
+                    }));
+                }
+
+                const { subtotal, tax, total } = getTotals();
+                subtotalText.textContent = money(subtotal);
+                taxText.textContent = money(tax);
+                totalPayableText.textContent = money(total);
+
+                // Cash Tender Panel
+                if (state.paymentMethod === 'Cash') {
+                    cashTenderPanel.classList.remove('hidden');
+                    const tendered = parseFloat(state.cashTendered) || 0;
+                    const change = tendered - total;
+                    changeDueText.textContent = change >= 0 ? money(change) : `Short ${money(Math.abs(change))}`;
+                    changeDueText.className = change >= 0
+                        ? 'text-base font-extrabold text-emerald-700 font-display tabular-nums'
+                        : 'text-sm font-extrabold text-rose-600 font-display tabular-nums';
+                } else {
+                    cashTenderPanel.classList.add('hidden');
+                }
+
+                // Payment buttons
+                const payMeta = {
+                    Cash: { label: 'Cash (F2)', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />' },
+                    Card: { label: 'Card (F3)', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />' },
+                    Scan: { label: 'Scan (F4)', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />' },
+                };
+                document.querySelectorAll('.pay-btn').forEach(btn => {
+                    const m = btn.dataset.method;
+                    const active = state.paymentMethod === m;
+                    btn.innerHTML = `<svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${payMeta[m].icon}</svg><span>${payMeta[m].label}</span>`;
+                    btn.className = active
+                        ? 'pay-btn min-h-[44px] flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-brand-600 bg-brand-600 text-white text-[11px] font-bold shadow-teal-glow transition'
+                        : 'pay-btn min-h-[44px] flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-brand-50 hover:border-brand-200 hover:text-brand-700 text-[11px] font-semibold transition';
+                });
+
+                heldCountBadge.textContent = state.heldOrders.length;
+            }
+
+            // ---------- HOLD / RECALL ----------
+            function holdCurrentOrder() {
+                const cartItems = menuItems.filter(i => i.qty > 0);
+                if (cartItems.length === 0) {
+                    showToast('Add items before holding an order');
+                    return;
+                }
+                const current = getSelectedOrder();
+                const snapshot = {};
+                cartItems.forEach(i => { snapshot[i.id] = i.qty; });
+                const { total } = getTotals();
+
+                state.heldOrders.unshift({
+                    id: current ? current.id : `#F00${state.nextOrderNumber}`,
+                    table: current ? current.table : tableSelect.value,
+                    orderType: state.orderType,
+                    guests: Number(inlineGuestInput.value) || 2,
+                    note: kitchenNoteInput.value.trim(),
+                    itemsCount: cartItems.reduce((s, i) => s + i.qty, 0),
+                    total,
+                    cart: snapshot,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                });
+
+                if (current) {
+                    current.status = 'On Hold';
+                    current.queueGroup = 'Wait List';
+                    current.itemsCount = cartItems.reduce((s, i) => s + i.qty, 0);
+                    current.timeAgo = 'Just now';
+                }
+
+                const heldId = current ? current.id : '';
+                createNewOrderTicket();
+                renderOrderTabs();
+                renderOrderQueue();
+                renderMenuGrid();
+                renderSidebar();
+                showToast(`Order ${heldId} held · Ready for next guest`);
+            }
+
+            function renderHeldOrdersModal() {
+                if (state.heldOrders.length === 0) {
+                    heldOrdersList.innerHTML = `<div class="py-12 text-center text-xs text-slate-400">No held orders right now. Press <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-bold text-slate-600">F8</kbd> to park an active order.</div>`;
+                    return;
+                }
+                heldOrdersList.innerHTML = state.heldOrders.map((h, idx) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-900 font-display tabular-nums">${h.id} · ${h.table}</span>
+                            <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${h.time}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span>${h.orderType} · ${h.itemsCount} items</span>
+                            <span class="font-extrabold text-slate-900 tabular-nums">${money(h.total)}</span>
+                        </div>
+                        ${h.note ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">Note: ${h.note}</div>` : ''}
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" data-restore-held="${idx}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Restore Order</button>
+                            <button type="button" data-del-held="${idx}" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 text-xs font-bold transition">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                heldOrdersList.querySelectorAll('[data-restore-held]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.restoreHeld);
+                        const [restored] = state.heldOrders.splice(idx, 1);
+                        if (!restored) return;
+                        state.selectedOrderId = restored.id;
+                        state.orderType = restored.orderType;
+                        state.orderCarts[restored.id] = restored.cart;
+                        loadCartSnapshot(restored.id);
+                        const existing = state.orders.find(o => o.id === restored.id);
+                        if (existing) {
+                            existing.status = 'In Progress';
+                            existing.queueGroup = 'Dine in';
+                            existing.note = restored.note;
+                            existing.guests = restored.guests;
+                        }
+                        closeHeldModal();
+                        renderOrderTabs();
+                        renderOrderQueue();
+                        renderMenuGrid();
+                        renderSidebar();
+                        showToast(`Restored Order ${restored.id}`);
+                    });
+                });
+
+                heldOrdersList.querySelectorAll('[data-del-held]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.heldOrders.splice(Number(btn.dataset.delHeld), 1);
+                        renderHeldOrdersModal();
+                        renderSidebar();
+                        showToast('Held order removed');
+                    });
+                });
+            }
+
+            // ---------- MODALS ----------
+            const closeShortcuts = () => { shortcutsModal.classList.add('hidden'); shortcutsModal.classList.remove('flex'); };
+            const closeHeldModal = () => { heldOrdersModal.classList.add('hidden'); heldOrdersModal.classList.remove('flex'); };
+            const closeConfirmModal = () => { confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex'); };
+
+            // ---------- EVENTS ----------
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderOrderQueue();
+                renderMenuGrid();
+            });
+
+            shortcutsBtn.addEventListener('click', () => {
+                shortcutsModal.classList.remove('hidden');
+                shortcutsModal.classList.add('flex');
+            });
+            closeShortcutsBtn.addEventListener('click', closeShortcuts);
+
+            openHeldBtn.addEventListener('click', () => {
+                renderHeldOrdersModal();
+                heldOrdersModal.classList.remove('hidden');
+                heldOrdersModal.classList.add('flex');
+            });
+            closeHeldBtn.addEventListener('click', closeHeldModal);
+
+            fullscreenBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+                else document.exitFullscreen?.().catch(() => {});
+            });
+
+            notifBtn.addEventListener('click', () => showToast('2 orders ready for table service'));
+
+            newQuickOrderBtn.addEventListener('click', () => {
+                saveCartSnapshot(state.selectedOrderId);
+                const t = createNewOrderTicket();
+                renderOrderTabs();
+                renderOrderQueue();
+                renderMenuGrid();
+                renderSidebar();
+                showToast(`Started new order ${t.id}`);
+            });
+
+            tableSelect.addEventListener('change', (e) => {
+                const order = getSelectedOrder();
+                if (order) order.table = e.target.value;
+                renderOrderQueue();
+                showToast(`Assigned to ${e.target.value}`);
+            });
+
+            inlineGuestInput.addEventListener('change', (e) => {
+                const order = getSelectedOrder();
+                const v = parseInt(e.target.value, 10);
+                if (order && !isNaN(v) && v > 0) order.guests = v;
+            });
+
+            document.querySelectorAll('.order-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.orderType = btn.dataset.orderType;
+                    const order = getSelectedOrder();
+                    if (order) order.orderType = state.orderType;
+                    renderSidebar();
+                    showToast(`Order type: ${state.orderType}`);
+                });
+            });
+
+            document.querySelectorAll('.quick-note-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const note = btn.dataset.quickNote;
+                    const cur = kitchenNoteInput.value.trim();
+                    kitchenNoteInput.value = cur ? `${cur}, ${note}` : note;
+                    const order = getSelectedOrder();
+                    if (order) order.note = kitchenNoteInput.value;
+                    clearNoteBtn.classList.remove('hidden');
+                    showToast(`Note added: ${note}`);
+                });
+            });
+
+            kitchenNoteInput.addEventListener('input', (e) => {
+                const order = getSelectedOrder();
+                if (order) order.note = e.target.value;
+                clearNoteBtn.classList.toggle('hidden', !e.target.value.trim());
+            });
+
+            clearNoteBtn.addEventListener('click', () => {
+                kitchenNoteInput.value = '';
+                const order = getSelectedOrder();
+                if (order) order.note = '';
+                clearNoteBtn.classList.add('hidden');
+            });
+
+            donationToggle.addEventListener('change', (e) => {
+                state.donationEnabled = e.target.checked;
+                donationInput.disabled = !state.donationEnabled;
+                renderSidebar();
+            });
+
+            donationInput.addEventListener('input', (e) => {
+                const v = parseFloat(e.target.value);
+                state.donationAmount = isNaN(v) || v < 0 ? 0 : v;
+                renderSidebar();
+            });
+
+            document.querySelectorAll('.pay-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.paymentMethod = btn.dataset.method;
+                    renderSidebar();
+                    if (state.paymentMethod === 'Cash') cashTenderInput.focus();
+                });
+            });
+
+            cashTenderInput.addEventListener('input', (e) => {
+                state.cashTendered = e.target.value;
+                renderSidebar();
+            });
+
+            document.querySelectorAll('.cash-quick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const q = btn.dataset.cashQuick;
+                    state.cashTendered = q === 'exact' ? getTotals().total.toFixed(2) : Number(q).toFixed(2);
+                    cashTenderInput.value = state.cashTendered;
+                    renderSidebar();
+                });
+            });
+
+            clearCartBtn.addEventListener('click', () => {
+                menuItems.forEach(i => { i.qty = 0; });
+                saveCartSnapshot(state.selectedOrderId);
+                renderMenuGrid();
+                renderSidebar();
+                showToast('Cart cleared');
+            });
+
+            holdOrderBtn.addEventListener('click', holdCurrentOrder);
+
+            completeOrderBtn.addEventListener('click', () => {
+                const cartItems = menuItems.filter(i => i.qty > 0);
+                if (cartItems.length === 0) {
+                    showToast('Please add at least one item first');
+                    return;
+                }
+                const order = getSelectedOrder();
+                const { subtotal, tax, donation, total } = getTotals();
+
+                document.getElementById('receiptSubtitle').textContent = `${order ? order.table : tableSelect.value} · Paid via ${state.paymentMethod}`;
+                document.getElementById('receiptDateTime').textContent = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                document.getElementById('receiptOrderType').textContent = `${state.orderType} · ${inlineGuestInput.value} Guest(s)`;
+                document.getElementById('receiptOrderId').textContent = order ? order.id : '#F0030';
+                document.getElementById('receiptMethod').textContent = state.paymentMethod;
+                document.getElementById('receiptItems').innerHTML = cartItems.map(i => `
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-700"><span class="font-bold text-slate-900">${i.qty}×</span> ${i.name}</span>
+                        <span class="font-semibold text-slate-900 tabular-nums">${money(i.qty * i.price)}</span>
+                    </div>
+                `).join('');
+
+                const noteEl = document.getElementById('receiptNote');
+                if (kitchenNoteInput.value.trim()) {
+                    noteEl.textContent = `Note: ${kitchenNoteInput.value.trim()}`;
+                    noteEl.classList.remove('hidden');
+                } else {
+                    noteEl.classList.add('hidden');
+                }
+
+                document.getElementById('receiptSubtotal').textContent = money(subtotal);
+                document.getElementById('receiptTax').textContent = money(tax);
+                document.getElementById('receiptDonation').textContent = money(donation);
+                document.getElementById('receiptTotal').textContent = money(total);
+
+                const cashInfo = document.getElementById('receiptCashInfo');
+                if (state.paymentMethod === 'Cash' && parseFloat(state.cashTendered) > 0) {
+                    const tendered = parseFloat(state.cashTendered);
+                    document.getElementById('receiptTendered').textContent = money(tendered);
+                    document.getElementById('receiptChange').textContent = money(Math.max(0, tendered - total));
+                    cashInfo.classList.remove('hidden');
+                } else {
+                    cashInfo.classList.add('hidden');
+                }
+
+                if (order) {
+                    order.status = 'Served';
+                    order.queueGroup = 'Served';
+                    order.itemsCount = cartItems.reduce((s, i) => s + i.qty, 0);
+                }
+
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+            });
+
+            printReceiptBtn.addEventListener('click', () => window.print());
+
+            closeConfirmBtn.addEventListener('click', () => {
+                closeConfirmModal();
+                const t = createNewOrderTicket();
+                renderOrderTabs();
+                renderOrderQueue();
+                renderMenuGrid();
+                renderSidebar();
+                showToast(`Order completed · New ticket ${t.id}`);
+            });
+
+            // Global Hotkeys
+            window.addEventListener('keydown', (e) => {
+                const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                } else if (e.key === '/' && !inInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                } else if (e.key === '?' && !inInput) {
+                    e.preventDefault();
+                    shortcutsModal.classList.remove('hidden');
+                    shortcutsModal.classList.add('flex');
+                } else if (e.key === 'F2') {
+                    e.preventDefault();
+                    state.paymentMethod = 'Cash';
+                    renderSidebar();
+                    cashTenderInput.focus();
+                    showToast('Payment: Cash (F2)');
+                } else if (e.key === 'F3') {
+                    e.preventDefault();
+                    state.paymentMethod = 'Card';
+                    renderSidebar();
+                    showToast('Payment: Card (F3)');
+                } else if (e.key === 'F4') {
+                    e.preventDefault();
+                    state.paymentMethod = 'Scan';
+                    renderSidebar();
+                    showToast('Payment: Scan (F4)');
+                } else if (e.key === 'F8') {
+                    e.preventDefault();
+                    holdCurrentOrder();
+                } else if (e.key === 'F9' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
+                    e.preventDefault();
+                    completeOrderBtn.click();
+                } else if (e.key === 'Escape') {
+                    closeShortcuts();
+                    closeHeldModal();
+                    closeConfirmModal();
+                    if (document.activeElement === searchInput && searchInput.value) {
+                        searchInput.value = '';
+                        state.searchQuery = '';
+                        renderOrderQueue();
+                        renderMenuGrid();
+                    }
+                }
+            });
+
+            // ---------- INIT ----------
+            updateClock();
+            setInterval(updateClock, 1000);
+            renderOrderTabs();
+            renderOrderQueue();
+            renderMenuTabs();
+            renderMenuGrid();
+            renderSidebar();
+        })();
+    </script>
+</body>
+</html>
